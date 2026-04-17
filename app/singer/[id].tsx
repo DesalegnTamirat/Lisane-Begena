@@ -1,0 +1,231 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useBegenaStore } from '../../src/store/begenaStore';
+import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
+import { HymnCard, KignetBadge } from '../../src/components/ui';
+
+export default function SingerScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { getSingerById, getHymnsBySinger, toggleFavorite } = useBegenaStore();
+  const singer = getSingerById(id);
+  const hymns = getHymnsBySinger(id);
+
+  if (!singer) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.notFound}>
+          <Text style={styles.notFoundText}>Singer not found</Text>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Text style={styles.backLink}>← Go back</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Count hymns by kignet
+  const kignetCounts: Record<string, number> = {};
+  for (const h of hymns) {
+    if (h.kignet) kignetCounts[h.kignet] = (kignetCounts[h.kignet] || 0) + 1;
+  }
+
+  const Header = () => (
+    <View>
+      {/* Top nav */}
+      <View style={styles.topBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <Text style={styles.backIcon}>←</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Singer Hero */}
+      <View style={styles.hero}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{singer.name.charAt(0)}</Text>
+        </View>
+        <View style={styles.heroInfo}>
+          <Text style={styles.singerTitle}>{singer.title}</Text>
+          <Text style={styles.singerName}>{singer.name}</Text>
+          {singer.nickname && (
+            <Text style={styles.singerNick}>"{singer.nickname}"</Text>
+          )}
+          <View style={styles.hymnCountChip}>
+            <Text style={styles.hymnCountText}>{hymns.length} hymns</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Kignet breakdown */}
+      {Object.keys(kignetCounts).length > 0 && (
+        <View style={styles.kignetRow}>
+          {Object.entries(kignetCounts).map(([k, count]) => (
+            <View key={k} style={styles.kignetChip}>
+              <KignetBadge kignet={k} small />
+              <Text style={styles.kignetCount}>{count}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <Text style={styles.hymnListHeader}>Hymns by {singer.name}</Text>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <FlatList
+        data={hymns}
+        keyExtractor={(h) => h.id}
+        renderItem={({ item }) => (
+          <HymnCard
+            hymn={item}
+            onPress={() => router.push(`/hymn/${item.id}`)}
+            onFavoritePress={() => toggleFavorite(item.id)}
+            style={{ marginHorizontal: Spacing.lg }}
+          />
+        )}
+        ListHeaderComponent={Header}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  notFound: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.md,
+  },
+  notFoundText: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.lg,
+  },
+  backLink: {
+    color: Colors.amber,
+    fontSize: FontSize.md,
+  },
+
+  // Top bar
+  topBar: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+  },
+  backBtn: { padding: Spacing.xs },
+  backIcon: {
+    color: Colors.amber,
+    fontSize: FontSize.xl,
+    fontWeight: '700',
+  },
+
+  // Hero
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    marginBottom: Spacing.md,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: Colors.gold + '22',
+    borderWidth: 2,
+    borderColor: Colors.gold + '77',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: Colors.gold,
+    fontSize: FontSize.xxxl,
+    fontWeight: '800',
+  },
+  heroInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  singerTitle: {
+    color: Colors.amber,
+    fontSize: FontSize.xs,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  singerName: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xl,
+    fontWeight: '800',
+    lineHeight: 28,
+  },
+  singerNick: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+    fontStyle: 'italic',
+  },
+  hymnCountChip: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.gold + '22',
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: Colors.gold + '55',
+    marginTop: 4,
+  },
+  hymnCountText: {
+    color: Colors.gold,
+    fontSize: FontSize.xs,
+    fontWeight: '700',
+  },
+
+  // Kignet row
+  kignetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  kignetChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  kignetCount: {
+    color: Colors.textMuted,
+    fontSize: FontSize.xs,
+  },
+
+  hymnListHeader: {
+    color: Colors.textSecondary,
+    fontSize: FontSize.sm,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.sm,
+  },
+
+  listContent: {
+    paddingBottom: Spacing.xxl,
+  },
+});
