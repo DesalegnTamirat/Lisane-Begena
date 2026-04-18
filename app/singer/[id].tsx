@@ -5,12 +5,15 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useBegenaStore } from '../../src/store/begenaStore';
 import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
+import { getSingerImageSource } from '../../src/constants/singerImages';
 import { HymnCard, KignetBadge } from '../../src/components/ui';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function SingerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +35,8 @@ export default function SingerScreen() {
     );
   }
 
+  const singerImage = getSingerImageSource(singer.imageFile);
+
   // Count hymns by kignet
   const kignetCounts: Record<string, number> = {};
   for (const h of hymns) {
@@ -43,14 +48,23 @@ export default function SingerScreen() {
       {/* Top nav */}
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backIcon}>←</Text>
+            <Ionicons name="arrow-back" size={24} color={Colors.white} />
+       
         </TouchableOpacity>
       </View>
 
       {/* Singer Hero */}
       <View style={styles.hero}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{singer.name.charAt(0)}</Text>
+          {singerImage ? (
+            <Image
+              source={singerImage}
+              style={styles.avatarImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={styles.avatarText}>{singer.name.charAt(0)}</Text>
+          )}
         </View>
         <View style={styles.heroInfo}>
           <Text style={styles.singerTitle}>{singer.title}</Text>
@@ -153,6 +167,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.gold + '77',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
     color: Colors.gold,

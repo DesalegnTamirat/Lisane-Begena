@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -10,20 +10,16 @@ import {
   LayoutAnimation,
   Platform,
   UIManager,
+  PanResponder,
+  Animated,
+  Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useBegenaStore } from '../../src/store/begenaStore';
-import {
-  Colors,
-  KignetLabels,
-  Spacing,
-  Radius,
-  FontSize,
-} from '../../src/constants/theme';
-import { HymnCard, FilterChip, KignetBadge } from '../../src/components/ui';
-import { Hymn } from '../../src/types';
+import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
+import { HymnCard, FilterChip, SingerCard } from '../../src/components/ui';
 
 if (Platform.OS === 'android') {
   UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -46,6 +42,92 @@ export default function LibraryScreen() {
 
   const [activeTab, setActiveTab] = useState<'hymns' | 'singers'>('hymns');
   const filtered = getFilteredHymns();
+  const swipeX = useRef(new Animated.Value(0)).current;
+  const contentOpacity = useRef(new Animated.Value(1)).current;
+
+  const animateToTab = (nextTab: 'hymns' | 'singers', direction: 'left' | 'right') => {
+    if (nextTab === activeTab) {
+      Animated.spring(swipeX, {
+        toValue: 0,
+        useNativeDriver: true,
+        speed: 18,
+        bounciness: 0,
+      }).start();
+      return;
+    }
+
+    const outOffset = direction === 'left' ? -34 : 34;
+    const inOffset = direction === 'left' ? 34 : -34;
+
+    Animated.parallel([
+      Animated.timing(swipeX, {
+        toValue: outOffset,
+        duration: 120,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(contentOpacity, {
+        toValue: 0.9,
+        duration: 120,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setActiveTab(nextTab);
+      swipeX.setValue(inOffset);
+
+      Animated.parallel([
+        Animated.timing(swipeX, {
+          toValue: 0,
+          duration: 190,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(contentOpacity, {
+          toValue: 1,
+          duration: 190,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+  };
+
+  const panResponder = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gestureState) =>
+      Math.abs(gestureState.dx) > Math.abs(gestureState.dy) && Math.abs(gestureState.dx) > 12,
+    onPanResponderGrant: () => {
+      swipeX.stopAnimation();
+      contentOpacity.stopAnimation();
+    },
+    onPanResponderMove: (_, gestureState) => {
+      const tracked = Math.max(-30, Math.min(30, gestureState.dx * 0.2));
+      swipeX.setValue(tracked);
+      contentOpacity.setValue(0.96);
+    },
+    onPanResponderRelease: (_, gestureState) => {
+      if (gestureState.dx < -40) {
+        animateToTab('singers', 'left');
+      } else if (gestureState.dx > 40) {
+        animateToTab('hymns', 'right');
+      } else {
+        Animated.parallel([
+          Animated.spring(swipeX, {
+            toValue: 0,
+            useNativeDriver: true,
+            speed: 18,
+            bounciness: 0,
+          }),
+          Animated.timing(contentOpacity, {
+            toValue: 1,
+            duration: 120,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+    },
+  });
 
   const hasFilters = searchQuery || filterKignet || filterSingerId;
 
@@ -63,26 +145,17 @@ export default function LibraryScreen() {
           <Ionicons name="search" size={16} color={Colors.textMuted} />
           <TextInput
             style={styles.searchInput}
-            placeholder="ፍለጋ… search hymns"
+            placeholder="search hymns"
             placeholderTextColor={Colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons
-                name="close-circle"
-                size={18}
-                color={Colors.textMuted}
-              />
+              <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
             </TouchableOpacity>
           ) : null}
         </View>
-        {hasFilters ? (
-          <TouchableOpacity style={styles.clearBtn} onPress={clearFilters}>
-            <Text style={styles.clearBtnText}>Clear</Text>
-          </TouchableOpacity>
-        ) : null}
       </View>
 
       {/* Kignet filter chips */}
@@ -99,9 +172,7 @@ export default function LibraryScreen() {
             active={filterKignet === key}
             color={color}
             onPress={() => {
-              LayoutAnimation.configureNext(
-                LayoutAnimation.Presets.easeInEaseOut,
-              );
+              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
               setFilterKignet(filterKignet === key ? null : key);
             }}
           />
@@ -112,79 +183,56 @@ export default function LibraryScreen() {
       <View style={styles.tabs}>
         <TouchableOpacity
           style={[styles.tab, activeTab === 'hymns' && styles.tabActive]}
-          onPress={() => setActiveTab('hymns')}
+          onPress={() => animateToTab('hymns', 'right')}
         >
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === 'hymns' && styles.tabTextActive,
-            ]}
-          >
+          <Text style={[styles.tabText, activeTab === 'hymns' && styles.tabTextActive]}>
             መዝሙሮች ({filtered.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, activeTab === 'singers' && styles.tabActive]}
-          onPress={() => setActiveTab('singers')}
+          onPress={() => animateToTab('singers', 'left')}
         >
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === 'singers' && styles.tabTextActive,
-            ]}
-          >
+          <Text style={[styles.tabText, activeTab === 'singers' && styles.tabTextActive]}>
             ዘማሪዎች ({singers.length})
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Content */}
-      {activeTab === 'hymns' ? (
-        <FlatList
-          data={filtered}
-          keyExtractor={(h) => h.id}
-          renderItem={({ item }) => (
-            <HymnCard
-              hymn={item}
-              onPress={() => router.push(`/hymn/${item.id}`)}
-              onFavoritePress={() => toggleFavorite(item.id)}
-            />
-          )}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={<EmptyState query={searchQuery} />}
-        />
-      ) : (
-        <FlatList
-          data={singers}
-          keyExtractor={(s) => s.id}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.singerRow}
-              onPress={() => router.push(`/singer/${item.id}`)}
-              activeOpacity={0.75}
-            >
-              <View style={styles.singerAvatar}>
-                <Text style={styles.singerAvatarText}>
-                  {item.name.charAt(0)}
-                </Text>
-              </View>
-              <View style={styles.singerInfo}>
-                <Text style={styles.singerTitle}>{item.title}</Text>
-                <Text style={styles.singerName}>{item.name}</Text>
-                {item.nickname && (
-                  <Text style={styles.singerNick}>({item.nickname})</Text>
-                )}
-              </View>
-              <View style={styles.singerCount}>
-                <Text style={styles.singerCountNum}>{item.hymns.length}</Text>
-                <Text style={styles.singerCountLabel}>hymns</Text>
-              </View>
-            </TouchableOpacity>
-          )}
-          contentContainerStyle={styles.list}
-        />
-      )}
+      <Animated.View
+        style={[styles.contentArea, { transform: [{ translateX: swipeX }], opacity: contentOpacity }]}
+        {...panResponder.panHandlers}
+      >
+        {activeTab === 'hymns' ? (
+          <FlatList
+            data={filtered}
+            keyExtractor={(h) => h.id}
+            renderItem={({ item }) => (
+              <HymnCard
+                hymn={item}
+                onPress={() => router.push(`/hymn/${item.id}`)}
+                onFavoritePress={() => toggleFavorite(item.id)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={<EmptyState query={searchQuery} />}
+          />
+        ) : (
+          <FlatList
+            data={singers}
+            keyExtractor={(s) => s.id}
+            renderItem={({ item }) => (
+              <SingerCard
+                singer={item}
+                onPress={() => router.push(`/singer/${item.id}`)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+          />
+        )}
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -192,11 +240,7 @@ export default function LibraryScreen() {
 function EmptyState({ query }: { query: string }) {
   return (
     <View style={styles.empty}>
-      <Ionicons
-        name="musical-notes-outline"
-        size={48}
-        color={Colors.textMuted}
-      />
+      <Ionicons name="musical-notes-outline" size={48} color={Colors.textMuted} />
       <Text style={styles.emptyText}>
         {query ? `No hymns matching "${query}"` : 'No hymns match your filters'}
       </Text>
@@ -268,20 +312,22 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   chipsRow: {
-    minHeight: 48,
-    marginBottom: Spacing.sm,
+    height: 52,
+    marginBottom: 2,
+    flexGrow: 0,
   },
   chipsContent: {
     paddingHorizontal: Spacing.lg,
     gap: Spacing.sm,
-    paddingVertical: Spacing.xs,
+    paddingVertical: 0,
+    alignItems: 'center',
   },
   tabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderColor: Colors.border,
     marginHorizontal: Spacing.lg,
-    marginBottom: Spacing.sm,
+    marginBottom: 0,
   },
   tab: {
     paddingVertical: Spacing.sm,
@@ -299,6 +345,9 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: Colors.gold,
+  },
+  contentArea: {
+    flex: 1,
   },
   list: {
     paddingHorizontal: Spacing.lg,

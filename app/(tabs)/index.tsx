@@ -5,18 +5,14 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  Image,
   Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useBegenaStore } from '../../src/store/begenaStore';
-import {
-  Colors,
-  KignetLabels,
-  Spacing,
-  Radius,
-  FontSize,
-} from '../../src/constants/theme';
+import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
+import { getSingerImageSource } from '../../src/constants/singerImages';
 import { KignetBadge } from '../../src/components/ui';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -149,32 +145,18 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.kignetGrid}>
-            {Object.entries(KignetLabels).map(
-              ([key, { amharic, label, color }]) => (
-                <TouchableOpacity
-                  key={key}
-                  style={[styles.kignetCard, { borderColor: color + '55' }]}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(tabs)/library',
-                      params: { kignet: key },
-                    })
-                  }
-                  activeOpacity={0.8}
-                >
-                  <View
-                    style={[styles.kignetDot, { backgroundColor: color }]}
-                  />
-                  <Text style={[styles.kignetAmharic, { color }]}>
-                    {amharic}
-                  </Text>
-                  <Text style={styles.kignetLabel}>{label}</Text>
-                  <Text style={styles.kignetCount}>
-                    {kignetCounts[key] || 0}
-                  </Text>
-                </TouchableOpacity>
-              ),
-            )}
+            {Object.entries(KignetLabels).map(([key, { amharic, label, color }]) => (
+              <TouchableOpacity
+                key={key}
+                style={styles.kignetCard}
+                onPress={() => router.push({ pathname: '/(tabs)/library', params: { kignet: key } })}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.kignetAmharic}>{amharic}</Text>
+                <Text style={styles.kignetLabel}>{label}</Text>
+                <Text style={styles.kignetCount}>{kignetCounts[key] || 0}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 
@@ -194,26 +176,31 @@ export default function HomeScreen() {
             </Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {singers.slice(0, 8).map((s) => (
-              <TouchableOpacity
-                key={s.id}
-                style={styles.singerChip}
-                onPress={() => router.push(`/singer/${s.id}`)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.singerChipAvatar}>
-                  <Text style={styles.singerChipInitial}>
-                    {s.name.charAt(0)}
-                  </Text>
-                </View>
-                <Text style={styles.singerChipName} numberOfLines={2}>
-                  {s.name}
-                </Text>
-                <Text style={styles.singerChipCount}>
-                  {s.hymns.length} hymns
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {singers.slice(0, 8).map((s) => {
+              const singerImage = getSingerImageSource(s.imageFile);
+              return (
+                <TouchableOpacity
+                  key={s.id}
+                  style={styles.singerChip}
+                  onPress={() => router.push(`/singer/${s.id}`)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.singerChipAvatar}>
+                    {singerImage ? (
+                      <Image
+                        source={singerImage}
+                        style={styles.singerChipImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Text style={styles.singerChipInitial}>{s.name.charAt(0)}</Text>
+                    )}
+                  </View>
+                  <Text style={styles.singerChipName} numberOfLines={2}>{s.name}</Text>
+                  <Text style={styles.singerChipCount}>{s.hymns.length} hymns</Text>
+                </TouchableOpacity>
+              );
+            })}
           </ScrollView>
         </View>
 
@@ -383,30 +370,29 @@ const styles = StyleSheet.create({
   },
   kignetCard: {
     width: (width - Spacing.lg * 2 - Spacing.sm * 2) / 3,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceHigh,
     borderRadius: Radius.md,
     padding: Spacing.md,
-    borderWidth: 1,
     alignItems: 'center',
     gap: 4,
-  },
-  kignetDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginBottom: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   kignetAmharic: {
+    color: Colors.textPrimary,
     fontSize: FontSize.md,
     fontWeight: '700',
   },
   kignetLabel: {
-    color: Colors.textMuted,
+    color: Colors.textSecondary,
     fontSize: FontSize.xs,
     textAlign: 'center',
   },
   kignetCount: {
-    color: Colors.textSecondary,
+    color: Colors.gold,
     fontSize: FontSize.xs,
     fontWeight: '700',
   },
@@ -427,6 +413,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.gold + '66',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  singerChipImage: {
+    width: '100%',
+    height: '100%',
   },
   singerChipInitial: {
     color: Colors.gold,

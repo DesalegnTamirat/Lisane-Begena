@@ -21,7 +21,7 @@ export default function TabsLayout() {
           paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0),
         },
         tabBarActiveTintColor: Colors.gold,
-        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarInactiveTintColor: '#8FA6C3',
         tabBarShowLabel: true,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600', paddingBottom: 4 },
       }}

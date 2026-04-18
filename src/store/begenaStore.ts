@@ -1,11 +1,38 @@
 import { create } from 'zustand';
 import rawData from '../data/begenaData.json';
+import singerProfilesData from '../data/singerProfiles.json';
 import { Hymn, Singer, ParsedData } from '../types';
+
+type SingerProfile = {
+  id: string;
+  imageFile?: string | null;
+  bio?: string | null;
+  description?: string | null;
+  origin?: string | null;
+  era?: string | null;
+};
+
+const singerProfileById = new Map(
+  ((singerProfilesData as { singers?: SingerProfile[] }).singers || []).map((profile) => [
+    profile.id,
+    profile,
+  ])
+);
 
 // ─── Flatten the nested JSON into flat Hymn[] with singer context ─────────────
 function buildHymns(data: ParsedData): { hymns: Hymn[]; singers: Singer[] } {
   const hymns: Hymn[] = [];
-  const singers: Singer[] = data.singers || [];
+  const singers: Singer[] = (data.singers || []).map((singer) => {
+    const profile = singerProfileById.get(singer.id);
+    return {
+      ...singer,
+      imageFile: profile?.imageFile ?? singer.imageFile ?? null,
+      bio: profile?.bio ?? singer.bio ?? null,
+      description: profile?.description ?? singer.description ?? null,
+      origin: profile?.origin ?? singer.origin ?? null,
+      era: profile?.era ?? singer.era ?? null,
+    };
+  });
 
   for (const singer of singers) {
     for (const rawHymn of singer.hymns) {

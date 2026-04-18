@@ -2,29 +2,29 @@
 
 export const Colors = {
   // Core palette
-  background: '#0B0B1A',
-  surface: '#141428',
-  surfaceHigh: '#1E1E3A',
-  border: '#2A2A4A',
+  background: '#040D1F',
+  surface: '#0E1B33',
+  surfaceHigh: '#162948',
+  border: '#28466A',
 
   // Brand
-  gold: '#C9A227',
-  goldLight: '#E5BB45',
-  amber: '#E7892B',
-  amberLight: '#F5A349',
+  gold: '#E7BB67',
+  goldLight: '#F2D49A',
+  amber: '#F09A4A',
+  amberLight: '#FFC284',
 
   // Text
-  textPrimary: '#F5F0E8',
-  textSecondary: '#A89B7C',
-  textMuted: '#5C5460',
+  textPrimary: '#F8F4E8',
+  textSecondary: '#FFFFFF',
+  textMuted: '#EEF4FF',
 
   // Kignet colors
-  selamta: '#4A9FD4',
-  wanen: '#8B5CF6',
-  sile_chernetih: '#F59E0B',
-  ambassel: '#10B981',
-  neus_wanen: '#EC4899',
-  neus_bati: '#F97316',
+  selamta: '#5CB5E5',
+  wanen: '#8E79E9',
+  sile_chernetih: '#F3B657',
+  ambassel: '#42C48D',
+  neus_wanen: '#E57CAC',
+  neus_bati: '#F08A5D',
 
   // Utility
   white: '#FFFFFF',
@@ -32,13 +32,24 @@ export const Colors = {
   success: '#22C55E',
 } as const;
 
-export const KignetLabels: Record<string, { label: string; amharic: string; color: string }> = {
-  selamta:        { label: 'Selamta',       amharic: 'ሰላምታ',      color: Colors.selamta },
-  wanen:          { label: 'Wanen',         amharic: 'ዋኔን',       color: Colors.wanen },
-  sile_chernetih: { label: 'Sile Chernetih',amharic: 'ስለ ቸርነትህ', color: Colors.sile_chernetih },
-  ambassel:       { label: 'Ambassel',      amharic: 'አምባሰል',     color: Colors.ambassel },
-  neus_wanen:     { label: 'Neus Wanen',    amharic: 'ንዑስ ዋኔን',  color: Colors.neus_wanen },
-  neus_bati:      { label: 'Neus Bati',     amharic: 'ንዑስ ባቲ',   color: Colors.neus_bati },
+export const KignetLabels: Record<
+  string,
+  { label: string; amharic: string; color: string }
+> = {
+  selamta: { label: 'Selamta', amharic: 'ሰላምታ', color: Colors.selamta },
+  wanen: { label: 'Wanen', amharic: 'ዋኔን', color: Colors.wanen },
+  sile_chernetih: {
+    label: 'Sile Chernetih',
+    amharic: 'ስለ ቸርነትህ',
+    color: Colors.sile_chernetih,
+  },
+  ambassel: { label: 'Ambassel', amharic: 'አምባሰል', color: Colors.ambassel },
+  neus_wanen: {
+    label: 'Neus Wanen',
+    amharic: 'ንዑስ ዋኔን',
+    color: Colors.neus_wanen,
+  },
+  neus_bati: { label: 'Neus Bati', amharic: 'ንዑስ ባቲ', color: Colors.neus_bati },
 };
 
 export const Spacing = {
@@ -52,15 +63,15 @@ export const Spacing = {
 
 export const Radius = {
   sm: 8,
-  md: 12,
-  lg: 20,
+  md: 14,
+  lg: 22,
   full: 999,
 } as const;
 
 export const FontSize = {
   xs: 11,
   sm: 13,
-  md: 15,
+  md: 16,
   lg: 18,
   xl: 22,
   xxl: 28,

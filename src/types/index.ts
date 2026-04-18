@@ -41,6 +41,11 @@ export interface Singer {
   name: string;
   title: string;
   nickname: string | null;
+  imageFile?: string | null;
+  bio?: string | null;
+  description?: string | null;
+  origin?: string | null;
+  era?: string | null;
   hymns: RawHymn[];    // As parsed from JSON
 }
 

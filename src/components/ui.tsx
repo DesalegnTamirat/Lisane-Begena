@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   StyleSheet,
   ViewStyle,
@@ -9,7 +10,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../constants/theme';
-import { Hymn } from '../types';
+import { getSingerImageSource } from '../constants/singerImages';
+import { Hymn, Singer } from '../types';
 
 // ─── KignetBadge ──────────────────────────────────────────────────────────────
 export function KignetBadge({ kignet, small }: { kignet: string | null; small?: boolean }) {
@@ -44,7 +46,7 @@ export function HymnCard({ hymn, onPress, onFavoritePress, style }: HymnCardProp
       activeOpacity={0.75}
     >
       {/* Left accent bar */}
-      <View style={[styles.accentBar, { backgroundColor: kignetColor }]} />
+      {/* <View style={[styles.accentBar, { backgroundColor: kignetColor }]} /> */}
 
       <View style={styles.hymnCardContent}>
         {/* Number + Title */}
@@ -91,17 +93,22 @@ export function HymnCard({ hymn, onPress, onFavoritePress, style }: HymnCardProp
 
 // ─── SingerCard ───────────────────────────────────────────────────────────────
 interface SingerCardProps {
-  singer: { id: string; name: string; title: string; nickname?: string | null; hymns: any[] };
+  singer: Singer;
   onPress: () => void;
   style?: ViewStyle;
 }
 
 export function SingerCard({ singer, onPress, style }: SingerCardProps) {
   const initials = singer.name.charAt(0);
+  const imageSource = getSingerImageSource(singer.imageFile);
   return (
     <TouchableOpacity style={[styles.singerCard, style]} onPress={onPress} activeOpacity={0.75}>
       <View style={styles.singerAvatar}>
-        <Text style={styles.singerAvatarText}>{initials}</Text>
+        {imageSource ? (
+          <Image source={imageSource} style={styles.singerAvatarImage} resizeMode="cover" />
+        ) : (
+          <Text style={styles.singerAvatarText}>{initials}</Text>
+        )}
       </View>
       <View style={styles.singerCardInfo}>
         <Text style={styles.singerCardTitle}>{singer.title}</Text>
@@ -137,17 +144,19 @@ interface FilterChipProps {
   onPress: () => void;
 }
 
-export function FilterChip({ label, active, color = Colors.gold, onPress }: FilterChipProps) {
+export function FilterChip({ label, active, onPress }: FilterChipProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[
         styles.chip,
-        active ? { backgroundColor: color, borderColor: color } : { borderColor: color + '55' },
+        active
+          ? { backgroundColor: Colors.gold + '26', borderColor: Colors.gold }
+          : { backgroundColor: Colors.surface, borderColor: Colors.border + 'AA' },
       ]}
       activeOpacity={0.75}
     >
-      <Text style={[styles.chipText, active ? { color: '#000' } : { color }]}>
+      <Text style={[styles.chipText, active ? { color: Colors.gold } : { color: Colors.textSecondary }]}>
         {label}
       </Text>
     </TouchableOpacity>
@@ -162,6 +171,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
+    alignSelf: 'flex-start',
   },
   badgeText: {
     fontSize: FontSize.sm,
@@ -174,12 +184,15 @@ const styles = StyleSheet.create({
   // HymnCard
   hymnCard: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceHigh,
     borderRadius: Radius.md,
     marginBottom: Spacing.sm,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   accentBar: {
     width: 4,
@@ -238,12 +251,10 @@ const styles = StyleSheet.create({
   singerCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceHigh,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: Spacing.md,
   },
   singerAvatar: {
@@ -255,6 +266,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.gold + '88',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  singerAvatarImage: {
+    width: '100%',
+    height: '100%',
   },
   singerAvatarText: {
     color: Colors.gold,
@@ -310,7 +326,7 @@ const styles = StyleSheet.create({
   },
   sectionHeaderLine: {
     height: 1,
-    backgroundColor: Colors.gold + '44',
+    backgroundColor: Colors.gold + '55',
     marginTop: Spacing.xs,
   },
 
@@ -318,15 +334,18 @@ const styles = StyleSheet.create({
   chip: {
     borderWidth: 1,
     borderRadius: Radius.full,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 32,
+    width: 112,
+    height: 44,
+    alignSelf: 'flex-start',
+    flexShrink: 0,
+    backgroundColor: Colors.surface,
   },
   chipText: {
     fontSize: FontSize.sm,
-    fontWeight: '600',
+    fontWeight: '700',
+    lineHeight: 18,
     textAlign: 'center',
     includeFontPadding: false,
     textAlignVertical: 'center',
