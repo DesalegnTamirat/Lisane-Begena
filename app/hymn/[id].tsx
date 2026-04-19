@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBegenaStore } from '../../src/store/begenaStore';
 import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
 import { KignetBadge } from '../../src/components/ui';
+import { AudioPlayer } from '../../src/components/AudioPlayer';
 
 export default function HymnDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -53,7 +54,7 @@ export default function HymnDetailScreen() {
       {/* Top bar */}
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={Colors.amber} />
+          <Ionicons name="arrow-back" size={24} color={Colors.white} />
         </TouchableOpacity>
         <View style={styles.topBarActions}>
           <TouchableOpacity onPress={handleShare} style={styles.actionBtn}>
@@ -152,7 +153,7 @@ export default function HymnDetailScreen() {
       </ScrollView>
 
       {/* Bottom action bar */}
-      <View style={styles.bottomBar}>
+      {/* <View style={styles.bottomBar}>
         <TouchableOpacity
           style={[styles.favBarBtn, hymn.isFavorite && styles.favBarBtnActive]}
           onPress={() => toggleFavorite(hymn.id)}
@@ -166,6 +167,9 @@ export default function HymnDetailScreen() {
             {hymn.isFavorite ? 'Saved' : 'Save to Favorites'}
           </Text>
         </TouchableOpacity>
+      </View> */}
+      <View style={styles.audioPlayerContainer}>
+        <AudioPlayer singerId={hymn.singerId} hymnId={hymn.id} />
       </View>
     </SafeAreaView>
   );
@@ -299,7 +303,7 @@ const styles = StyleSheet.create({
   },
   lyricLine: {
     color: Colors.textPrimary,
-    fontSize: FontSize.lg,
+    fontSize: 18,
     lineHeight: 32,
     fontWeight: '400',
   },
@@ -355,5 +359,11 @@ const styles = StyleSheet.create({
     color: Colors.gold,
     fontSize: FontSize.md,
     fontWeight: '700',
+  },
+  audioPlayerContainer: {
+    padding: Spacing.md,
+    backgroundColor: Colors.background,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
   },
 });

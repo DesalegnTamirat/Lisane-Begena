@@ -14,6 +14,7 @@ import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/const
 import { getSingerImageSource } from '../../src/constants/singerImages';
 import { HymnCard, KignetBadge } from '../../src/components/ui';
 import { Ionicons } from '@expo/vector-icons';
+import ImageViewing from 'react-native-image-viewing';
 
 export default function SingerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,6 +22,8 @@ export default function SingerScreen() {
   const { getSingerById, getHymnsBySinger, toggleFavorite } = useBegenaStore();
   const singer = getSingerById(id);
   const hymns = getHymnsBySinger(id);
+  
+  const [isViewerVisible, setIsViewerVisible] = React.useState(false);
 
   if (!singer) {
     return (
@@ -48,6 +51,7 @@ export default function SingerScreen() {
       {/* Top nav */}
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          {/* <Text style={styles.backIcon}>←</Text> */}
             <Ionicons name="arrow-back" size={24} color={Colors.white} />
        
         </TouchableOpacity>
@@ -55,7 +59,13 @@ export default function SingerScreen() {
 
       {/* Singer Hero */}
       <View style={styles.hero}>
-        <View style={styles.avatar}>
+        <TouchableOpacity 
+          style={styles.avatar}
+          activeOpacity={0.8}
+          onPress={() => {
+            if (singerImage) setIsViewerVisible(true);
+          }}
+        >
           {singerImage ? (
             <Image
               source={singerImage}
@@ -65,7 +75,7 @@ export default function SingerScreen() {
           ) : (
             <Text style={styles.avatarText}>{singer.name.charAt(0)}</Text>
           )}
-        </View>
+        </TouchableOpacity>
         <View style={styles.heroInfo}>
           <Text style={styles.singerTitle}>{singer.title}</Text>
           <Text style={styles.singerName}>{singer.name}</Text>
@@ -96,6 +106,16 @@ export default function SingerScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {singerImage && (
+        <ImageViewing
+          images={[{ uri: Image.resolveAssetSource(singerImage as any).uri }]}
+          imageIndex={0}
+          visible={isViewerVisible}
+          onRequestClose={() => setIsViewerVisible(false)}
+          swipeToCloseEnabled={true}
+          doubleTapToZoomEnabled={true}
+        />
+      )}
       <FlatList
         data={hymns}
         keyExtractor={(h) => h.id}

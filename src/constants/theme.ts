@@ -32,24 +32,13 @@ export const Colors = {
   success: '#22C55E',
 } as const;
 
-export const KignetLabels: Record<
-  string,
-  { label: string; amharic: string; color: string }
-> = {
-  selamta: { label: 'Selamta', amharic: 'ሰላምታ', color: Colors.selamta },
-  wanen: { label: 'Wanen', amharic: 'ዋኔን', color: Colors.wanen },
-  sile_chernetih: {
-    label: 'Sile Chernetih',
-    amharic: 'ስለ ቸርነትህ',
-    color: Colors.sile_chernetih,
-  },
-  ambassel: { label: 'Ambassel', amharic: 'አምባሰል', color: Colors.ambassel },
-  neus_wanen: {
-    label: 'Neus Wanen',
-    amharic: 'ንዑስ ዋኔን',
-    color: Colors.neus_wanen,
-  },
-  neus_bati: { label: 'Neus Bati', amharic: 'ንዑስ ባቲ', color: Colors.neus_bati },
+export const KignetLabels: Record<string, { label: string; amharic: string; color: string }> = {
+  selamta:        { label: 'Selamta',       amharic: 'ሰላምታ',      color: Colors.selamta },
+  wanen:          { label: 'Wanen',         amharic: 'ዋኔን',       color: Colors.wanen },
+  sile_chernetih: { label: 'Sile Chernetih',amharic: 'ስለ ቸርነትህ', color: Colors.sile_chernetih },
+  ambassel:       { label: 'Ambassel',      amharic: 'አምባሰል',     color: Colors.ambassel },
+  neus_wanen:     { label: 'Neus Wanen',    amharic: 'ንዑስ ዋኔን',  color: Colors.neus_wanen },
+  neus_bati:      { label: 'Neus Bati',     amharic: 'ንዑስ ባቲ',   color: Colors.neus_bati },
 };
 
 export const Spacing = {

@@ -9,18 +9,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  Colors,
-  KignetLabels,
-  Spacing,
-  Radius,
-  FontSize,
-} from '../../src/constants/theme';
+import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
 
-const KIGNET_DESCRIPTIONS: Record<
-  string,
-  { character: string; description: string }
-> = {
+const KIGNET_DESCRIPTIONS: Record<string, { character: string; description: string }> = {
   selamta: {
     character: 'Greeting & Praise',
     description:
@@ -37,12 +28,12 @@ const KIGNET_DESCRIPTIONS: Record<
     character: 'Gratitude & Worship',
     description:
       'ስለ ቸርነትህ means "Of Your Goodness." This mode expresses profound gratitude and worship,' +
-      " acknowledging God's mercy and grace in a heartfelt, devotional manner.",
+      ' acknowledging God\'s mercy and grace in a heartfelt, devotional manner.',
   },
   ambassel: {
     character: 'Ancient Pentatonic',
     description:
-      "አምባሰል is one of the ancient Ethiopian pentatonic modes rooted in Saint Yared's" +
+      'አምባሰል is one of the ancient Ethiopian pentatonic modes rooted in Saint Yared\'s' +
       ' ecclesiastical music tradition. It carries a dignified, majestic character.',
   },
   neus_wanen: {
@@ -64,85 +55,56 @@ export default function KignetGuideScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Ionicons
-            name="musical-notes"
-            size={48}
-            color={Colors.gold}
-            style={{ opacity: 0.8, marginBottom: Spacing.sm }}
-          />
+          <Ionicons name="musical-notes" size={48} color={Colors.gold} style={{ opacity: 0.8, marginBottom: Spacing.sm }} />
           <Text style={styles.headerTitle}>ቅኝት</Text>
           <Text style={styles.headerSub}>Kignet — Musical Modes Guide</Text>
           <Text style={styles.headerDesc}>
-            The six sacred modes of Begena, each carrying a distinct spiritual
-            character and emotional landscape rooted in Ethiopian Orthodox
-            tradition.
+            The six sacred modes of Begena, each carrying a distinct spiritual character
+            and emotional landscape rooted in Ethiopian Orthodox tradition.
           </Text>
         </View>
 
         <View style={styles.history}>
           <Text style={styles.historyTitle}>What is Begena?</Text>
           <Text style={styles.historyText}>
-            The Begena (በገና) is a large ten-stringed lyre regarded as the
-            instrument of King David. Known as the "instrument of heaven," it
-            holds a uniquely sacred place in Ethiopian Orthodox Christianity.
-            Its deep, resonant tones are traditionally used for meditation,
-            prayer, and spiritual contemplation — especially during fasting
+            The Begena (በገና) is a large ten-stringed lyre regarded as the instrument of King
+            David. Known as the "instrument of heaven," it holds a uniquely sacred place in
+            Ethiopian Orthodox Christianity. Its deep, resonant tones are traditionally used
+            for meditation, prayer, and spiritual contemplation — especially during fasting
             seasons such as Hudade (ሑዳዴ) and Tsome Daguaa (ጾመ ድጓ).
           </Text>
           <Text style={styles.historyText}>
-            The modern revival of Begena music is largely attributed to the
-            great master
-            <Text style={styles.highlight}> አለቃ ተሰማ ወልደ አማኑኤል</Text> (known as
-            አባ በገና — "Father of Begena"), who taught and preserved this sacred
-            art through the
-            <Text style={styles.highlight}> ልሳነ-በገና</Text> school in Addis
-            Ababa.
+            The modern revival of Begena music is largely attributed to the great master
+            <Text style={styles.highlight}> አለቃ ተሰማ ወልደ አማኑኤል</Text> (known as አባ በገና —
+            "Father of Begena"), who taught and preserved this sacred art through the
+            <Text style={styles.highlight}> ልሳነ-በገና</Text> school in Addis Ababa.
           </Text>
         </View>
 
         <View style={styles.modesSection}>
           <Text style={styles.modesSectionTitle}>The Six Modes</Text>
-          {Object.entries(KignetLabels).map(
-            ([key, { amharic, label, color }]) => {
-              const desc = KIGNET_DESCRIPTIONS[key];
-              return (
-                <View
-                  key={key}
-                  style={[styles.modeCard, { borderLeftColor: color }]}
-                >
-                  <View style={styles.modeHeader}>
-                    <View
-                      style={[styles.modeDot, { backgroundColor: color }]}
-                    />
-                    <View>
-                      <Text style={[styles.modeAmharic, { color }]}>
-                        {amharic}
-                      </Text>
-                      <Text style={styles.modeLabel}>{label}</Text>
-                    </View>
+          {Object.entries(KignetLabels).map(([key, { amharic, label, color }]) => {
+            const desc = KIGNET_DESCRIPTIONS[key];
+            return (
+              <View key={key} style={[styles.modeCard, { borderLeftColor: color }]}>
+                <View style={styles.modeHeader}>
+                  <View style={[styles.modeDot, { backgroundColor: color }]} />
+                  <View>
+                    <Text style={[styles.modeAmharic, { color }]}>{amharic}</Text>
+                    <Text style={styles.modeLabel}>{label}</Text>
                   </View>
-                  {desc && (
-                    <>
-                      <View
-                        style={[
-                          styles.modeCharBadge,
-                          {
-                            backgroundColor: color + '22',
-                            borderColor: color + '44',
-                          },
-                        ]}
-                      >
-                        <Text style={[styles.modeChar, { color }]}>
-                          {desc.character}
-                        </Text>
-                      </View>
-                      <Text style={styles.modeDesc}>{desc.description}</Text>
-                    </>
-                  )}
                 </View>
-              );
-            },
-          )}
+                {desc && (
+                  <>
+                    <View style={[styles.modeCharBadge, { backgroundColor: color + '22', borderColor: color + '44' }]}>
+                      <Text style={[styles.modeChar, { color }]}>{desc.character}</Text>
+                    </View>
+                    <Text style={styles.modeDesc}>{desc.description}</Text>
+                  </>
+                )}
+              </View>
+            );
+          })}
         </View>
 
         <View style={{ height: Spacing.xxl }} />

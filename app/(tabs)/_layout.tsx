@@ -12,73 +12,64 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          ...styles.tabBar,
-          height: 60 + Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0),
-          paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0),
-        },
-        tabBarActiveTintColor: Colors.gold,
-        tabBarInactiveTintColor: '#8FA6C3',
-        tabBarShowLabel: true,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', paddingBottom: 4 },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'ቤት',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
-          ),
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarStyle: {
+            ...styles.tabBar,
+            height: 60 + Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0),
+            paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0),
+          },
+          tabBarActiveTintColor: Colors.gold,
+          tabBarInactiveTintColor: '#8FA6C3',
+          tabBarShowLabel: true,
+          tabBarLabelStyle: { fontSize: 10, fontWeight: '600', paddingBottom: 4 },
         }}
-      />
-      <Tabs.Screen
-        name="library"
-        options={{
-          title: 'ዝርዝር',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'library' : 'library-outline'} size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          title: 'ተወዳጆች',
-          tabBarIcon: ({ focused, color, size }) => (
-            <View>
-              <Ionicons name={focused ? 'star' : 'star-outline'} size={size} color={color} />
-              {favCount > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{favCount > 99 ? '99+' : favCount}</Text>
-                </View>
-              )}
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="kignet"
-        options={{
-          title: 'ቅኝት',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'musical-notes' : 'musical-notes-outline'} size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'ማስተካከያ',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons name={focused ? 'settings' : 'settings-outline'} size={size} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'ቤት',
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="library"
+          options={{
+            title: 'ዝርዝር',
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons name={focused ? 'library' : 'library-outline'} size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="favorites"
+          options={{
+            title: 'ተወዳጆች',
+            tabBarIcon: ({ focused, color, size }) => (
+              <View>
+                <Ionicons name={focused ? 'star' : 'star-outline'} size={size} color={color} />
+                {favCount > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{favCount > 99 ? '99+' : favCount}</Text>
+                  </View>
+                )}
+              </View>
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="kignet"
+          options={{
+            title: 'ቅኝት',
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons name={focused ? 'musical-notes' : 'musical-notes-outline'} size={size} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
   );
 }
 

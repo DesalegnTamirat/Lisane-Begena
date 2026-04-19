@@ -156,6 +156,11 @@ export default function LibraryScreen() {
             </TouchableOpacity>
           ) : null}
         </View>
+        {/* {hasFilters ? (
+          <TouchableOpacity style={styles.clearBtn} onPress={clearFilters}>
+            <Text style={styles.clearBtnText}>Clear</Text>
+          </TouchableOpacity>
+        ) : null} */}
       </View>
 
       {/* Kignet filter chips */}

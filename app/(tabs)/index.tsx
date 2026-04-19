@@ -52,9 +52,7 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           <Text style={styles.heroSubtitle}>ዐሥር አውታር ባለው</Text>
           <Text style={styles.heroTitle}>ልሳነ-በገና</Text>
-          <Text style={styles.heroTag}>
-            The Sacred Instrument in Your Pocket
-          </Text>
+          <Text style={styles.heroTag}>The Sacred Instrument in Your Pocket</Text>
 
           {/* Stats row */}
           <View style={styles.statsRow}>
@@ -69,22 +67,9 @@ export default function HomeScreen() {
         {/* ── Daily Hymn ── */}
         {dailyHymn ? (
           <View style={styles.section}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                marginBottom: Spacing.md,
-              }}
-            >
-              <Ionicons
-                name="sparkles"
-                size={16}
-                color={Colors.textSecondary}
-              />
-              <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>
-                መዝሙር ዛሬ · Daily Hymn
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.md }}>
+              <Ionicons name="sparkles" size={16} color={Colors.textSecondary} />
+              <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>መዝሙር ዛሬ · Daily Hymn</Text>
             </View>
             <TouchableOpacity
               style={styles.dailyCard}
@@ -105,10 +90,7 @@ export default function HomeScreen() {
               <View style={styles.dailyFooter}>
                 <TouchableOpacity
                   onPress={() => toggleFavorite(dailyHymn.id)}
-                  style={[
-                    styles.dailyFavBtn,
-                    { flexDirection: 'row', alignItems: 'center', gap: 6 },
-                  ]}
+                  style={[styles.dailyFavBtn, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
                 >
                   <Ionicons
                     name={dailyHymn.isFavorite ? 'star' : 'star-outline'}
@@ -127,22 +109,9 @@ export default function HomeScreen() {
 
         {/* ── Browse by Kignet ── */}
         <View style={styles.section}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              marginBottom: Spacing.md,
-            }}
-          >
-            <Ionicons
-              name="musical-notes"
-              size={18}
-              color={Colors.textSecondary}
-            />
-            <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>
-              Browse by Kignet
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.md }}>
+            <Ionicons name="musical-notes" size={18} color={Colors.textSecondary} />
+            <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>Browse by Kignet</Text>
           </View>
           <View style={styles.kignetGrid}>
             {Object.entries(KignetLabels).map(([key, { amharic, label, color }]) => (
@@ -162,45 +131,38 @@ export default function HomeScreen() {
 
         {/* ── Featured Singers ── */}
         <View style={styles.section}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              marginBottom: Spacing.md,
-            }}
-          >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.md }}>
             <Ionicons name="people" size={18} color={Colors.textSecondary} />
-            <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>
-              Featured Singers
-            </Text>
+            <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>Featured Singers</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {singers.slice(0, 8).map((s) => {
-              const singerImage = getSingerImageSource(s.imageFile);
-              return (
-                <TouchableOpacity
-                  key={s.id}
-                  style={styles.singerChip}
-                  onPress={() => router.push(`/singer/${s.id}`)}
-                  activeOpacity={0.8}
-                >
-                  <View style={styles.singerChipAvatar}>
-                    {singerImage ? (
-                      <Image
-                        source={singerImage}
-                        style={styles.singerChipImage}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <Text style={styles.singerChipInitial}>{s.name.charAt(0)}</Text>
-                    )}
-                  </View>
-                  <Text style={styles.singerChipName} numberOfLines={2}>{s.name}</Text>
-                  <Text style={styles.singerChipCount}>{s.hymns.length} hymns</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {singers.slice(0, 8).map((s) => (
+              (() => {
+                const singerImage = getSingerImageSource(s.imageFile);
+                return (
+              <TouchableOpacity
+                key={s.id}
+                style={styles.singerChip}
+                onPress={() => router.push(`/singer/${s.id}`)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.singerChipAvatar}>
+                  {singerImage ? (
+                    <Image
+                      source={singerImage}
+                      style={styles.singerChipImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text style={styles.singerChipInitial}>{s.name.charAt(0)}</Text>
+                  )}
+                </View>
+                <Text style={styles.singerChipName} numberOfLines={2}>{s.name}</Text>
+                <Text style={styles.singerChipCount}>{s.hymns.length} hymns</Text>
+              </TouchableOpacity>
+                );
+              })()
+            ))}
           </ScrollView>
         </View>
 
