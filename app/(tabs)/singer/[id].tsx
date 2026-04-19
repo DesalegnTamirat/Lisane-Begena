@@ -6,31 +6,48 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  BackHandler,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useBegenaStore } from '../../src/store/begenaStore';
-import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
-import { getSingerImageSource } from '../../src/constants/singerImages';
-import { HymnCard, KignetBadge } from '../../src/components/ui';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
+import { useBegenaStore } from '../../../src/store/begenaStore';
+import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../../src/constants/theme';
+import { getSingerImageSource } from '../../../src/constants/singerImages';
+import { HymnCard, KignetBadge } from '../../../src/components/ui';
 import { Ionicons } from '@expo/vector-icons';
 import ImageViewing from 'react-native-image-viewing';
 
 export default function SingerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getSingerById, getHymnsBySinger, toggleFavorite } = useBegenaStore();
+  const getSingerById = useBegenaStore(state => state.getSingerById);
+  const getHymnsBySinger = useBegenaStore(state => state.getHymnsBySinger);
+  const toggleFavorite = useBegenaStore(state => state.toggleFavorite);
+  const favorites = useBegenaStore(state => state.favorites); // Tie interface reactivity explicitly natively
   const singer = getSingerById(id);
   const hymns = getHymnsBySinger(id);
   
   const [isViewerVisible, setIsViewerVisible] = React.useState(false);
+
+  // Sync Hardware Back Buttons universally with internal Tab UI constraints
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        router.push('/(tabs)/library');
+        return true; // Stop native cascading unmounts
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [router])
+  );
 
   if (!singer) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.notFound}>
           <Text style={styles.notFoundText}>Singer not found</Text>
-          <TouchableOpacity onPress={() => router.back()}>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/library')}>
             <Text style={styles.backLink}>← Go back</Text>
           </TouchableOpacity>
         </View>
@@ -50,7 +67,7 @@ export default function SingerScreen() {
     <View>
       {/* Top nav */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.push('/(tabs)/library')} style={styles.backBtn}>
           {/* <Text style={styles.backIcon}>←</Text> */}
             <Ionicons name="arrow-back" size={24} color={Colors.white} />
        

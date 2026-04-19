@@ -9,16 +9,15 @@ import { useBegenaStore } from '../store/begenaStore';
 const { width } = Dimensions.get('window');
 
 export const MiniPlayer = () => {
-  const {
-    activeHymnId,
-    isPlaying,
-    isLoading,
-    position,
-    duration,
-    getHymnById,
-    playAudio,
-    stopAudio
-  } = useBegenaStore();
+  const activeHymnId = useBegenaStore(state => state.activeHymnId);
+  const errorState = useBegenaStore(state => state.errorState);
+  const isPlaying = useBegenaStore(state => state.isPlaying);
+  const isLoading = useBegenaStore(state => state.isLoading);
+  const position = useBegenaStore(state => state.position);
+  const duration = useBegenaStore(state => state.duration);
+  const playAudio = useBegenaStore(state => state.playAudio);
+  const stopAudio = useBegenaStore(state => state.stopAudio);
+  const getHymnById = useBegenaStore(state => state.getHymnById);
 
   const router = useRouter();
   const segments = useSegments();
@@ -26,6 +25,7 @@ export const MiniPlayer = () => {
 
   // 1. Hide if nothing is actively loaded globally
   if (!activeHymnId) return null; 
+  if (errorState !== 'NONE') return null; // Mask globally if structurally invalid
 
   // 2. Hide entirely if we are currently looking at the full-screen Hymn Lyrics view!
   // (Because that page already has its own large dedicated audio player built-in)

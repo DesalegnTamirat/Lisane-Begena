@@ -59,3 +59,5 @@ yarn-error.*
 /report_duplicates.js
 /duplicate_audio_report.txt
 /process_override_github.js
+/singers_order.txt
+/upload_remaining_github.js

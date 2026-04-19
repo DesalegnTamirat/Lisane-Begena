@@ -11,17 +11,15 @@ interface AudioPlayerProps {
 }
 
 export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) => {
-  const {
-    activeHymnId,
-    isPlaying,
-    isLoaded,
-    isLoading,
-    position,
-    duration,
-    errorState,
-    playAudio,
-    seekAudio,
-  } = useBegenaStore();
+  const activeHymnId = useBegenaStore(state => state.activeHymnId);
+  const isPlaying = useBegenaStore(state => state.isPlaying);
+  const isLoaded = useBegenaStore(state => state.isLoaded);
+  const isLoading = useBegenaStore(state => state.isLoading);
+  const position = useBegenaStore(state => state.position);
+  const duration = useBegenaStore(state => state.duration);
+  const errorState = useBegenaStore(state => state.errorState);
+  const playAudio = useBegenaStore(state => state.playAudio);
+  const seekAudio = useBegenaStore(state => state.seekAudio);
 
   const [isSliding, setIsSliding] = React.useState(false);
   const [localSeekPos, setLocalSeekPos] = React.useState(0);
@@ -65,15 +63,20 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) =>
   };
 
   if (isActive && errorState !== 'NONE') {
+    const isNetwork = errorState === 'NETWORK';
     return (
-      <View style={styles.container}>
-        <Ionicons name={errorState === 'NETWORK' ? "wifi" : "alert-circle-outline"} size={20} color={Colors.textMuted} />
-        <Text style={styles.errorText}>
-          {errorState === 'NETWORK' 
-            ? 'የመዝሙሮችን ኦዲዮ ለመስማት ኢንተርኔቶን ያብሩ' 
-            : 'የዚህ መዝሙር ኦዲዮ ለጊዜዉ የለም በቅርቡ ይካተታል'}
+      <TouchableOpacity 
+        style={[styles.container, { borderColor: Colors.amber + '55', backgroundColor: Colors.amber + '11', opacity: 1 }]}
+        onPress={handlePlay}
+        activeOpacity={0.7}
+      >
+        <Ionicons name={isNetwork ? "wifi-outline" : "information-circle-outline"} size={26} color={Colors.amber} />
+        <Text style={[styles.errorText, { color: Colors.amber, fontWeight: '600' }]}>
+          {isNetwork 
+            ? 'ይሄን ዝማሬ ለመስማት ኢንተርኔቶን ያብሩ' 
+            : 'የመዝሙሩ ኦዲዮ ገና አልተካተተም በቅርቡ ይካተታል'}
         </Text>
-      </View>
+      </TouchableOpacity>
     );
   }
 

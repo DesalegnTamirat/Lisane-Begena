@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Share,
   Animated,
+  PanResponder,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -19,8 +20,102 @@ import { AudioPlayer } from '../../src/components/AudioPlayer';
 export default function HymnDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getHymnById, toggleFavorite } = useBegenaStore();
-  const hymn = getHymnById(id);
+  const hymns = useBegenaStore(state => state.hymns);
+  const favorites = useBegenaStore(state => state.favorites);
+  const toggleFavorite = useBegenaStore(state => state.toggleFavorite);
+  const getAdjacentHymnId = useBegenaStore(state => state.getAdjacentHymnId);
+  const isPlaying = useBegenaStore(state => state.isPlaying);
+  const stopAudio = useBegenaStore(state => state.stopAudio);
+  
+  const hymnRaw = hymns.find(h => h.id === id);
+  const hymn = hymnRaw ? { ...hymnRaw, isFavorite: favorites.includes(id) } : undefined;
+
+  const idRef = useRef(id);
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+
+  // Physics animation hooks
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+
+  // Structural sync
+  useEffect(() => {
+    idRef.current = id;
+  }, [id]);
+
+  // Unmount cleanup protocol natively catching OS-level Back button unmounts
+  useEffect(() => {
+    return () => {
+      // If the component is violently unmounted by the OS and the audio is strictly paused,
+      // completely destroy the dormant audio allocation natively to prevent sticky MiniPlayers
+      if (!isPlayingRef.current) {
+        stopAudio();
+      }
+    };
+  }, [stopAudio]);
+
+  const handleSwipe = (direction: 'next' | 'prev') => {
+    const currentId = idRef.current;
+    const targetId = getAdjacentHymnId(currentId, direction);
+    if (!targetId) return; // Prevent crashing safely at list boundaries
+
+    const slideTo = direction === 'next' ? -50 : 50;
+
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 120,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: slideTo,
+        duration: 120,
+        useNativeDriver: true,
+      })
+    ]).start(() => {
+      // Hot-swap router component payload Native state
+      router.setParams({ id: targetId });
+      
+      // Micro-task deferment allows the React engine to inject the new lyrics nodes explicitly across the bridge before we yank them across the screen! Prevents visual glitching.
+      setTimeout(() => {
+        // Hard reset coordinates cleanly from opposite offset bounds
+        slideAnim.setValue(-slideTo);
+        fadeAnim.setValue(0);
+
+        Animated.parallel([
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }),
+          Animated.spring(slideAnim, {
+            toValue: 0,
+            friction: 7,
+            tension: 50,
+            restDisplacementThreshold: 0.1, // Locks margin displacement precisely back to 0
+            restSpeedThreshold: 0.1,
+            useNativeDriver: true,
+          })
+        ]).start();
+      }, 50);
+    });
+  };
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+         // Aggressively capture horizontal swipes BEFORE the ScrollView steals them vertically
+         return Math.abs(gestureState.dx) > 30 && Math.abs(gestureState.dy) < 30;
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx < -40) {
+           handleSwipe('next');
+        } else if (gestureState.dx > 40) {
+           handleSwipe('prev');
+        }
+      }
+    })
+  ).current;
 
   if (!hymn) {
     return (
@@ -73,84 +168,89 @@ export default function HymnDetailScreen() {
         </View>
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <Animated.View
+        style={{ flex: 1, opacity: fadeAnim, transform: [{ translateX: slideAnim }] }}
+        {...panResponder.panHandlers}
       >
-        {/* ── Hymn Header ── */}
-        <View style={[styles.hymnHeader, { borderBottomColor: kignetColor + '44' }]}>
-          {hymn.number != null && (
-            <Text style={[styles.hymnNum, { color: kignetColor }]}>
-              {hymn.ethNumber || String(hymn.number)}
-            </Text>
-          )}
-          <Text style={styles.hymnTitle}>{hymn.title}</Text>
-          {hymn.partNumber && (
-            <Text style={styles.partNumber}>Part {hymn.partNumber}</Text>
-          )}
-
-          {/* Meta row */}
-          <View style={styles.metaRow}>
-            {/* Singer chip */}
-            <TouchableOpacity
-              style={styles.singerChip}
-              onPress={() => router.push(`/singer/${hymn.singerId}`)}
-            >
-              <View style={[styles.singerDot, { backgroundColor: kignetColor }]} />
-              <Text style={styles.singerChipText}>
-                {hymn.singerTitle} {hymn.singerName}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* ── Hymn Header ── */}
+          <View style={styles.hymnHeader}>
+            {hymn.number != null && (
+              <Text style={[styles.hymnNum, { color: kignetColor }]}>
+                {hymn.ethNumber || String(hymn.number)}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color={Colors.amber} />
-            </TouchableOpacity>
+            )}
+            <Text style={styles.hymnTitle}>{hymn.title}</Text>
+            {hymn.partNumber && (
+              <Text style={styles.partNumber}>Part {hymn.partNumber}</Text>
+            )}
+
+            {/* Meta row */}
+            <View style={styles.metaRow}>
+              {/* Singer chip */}
+              <TouchableOpacity
+                style={styles.singerChip}
+                onPress={() => router.push(`/singer/${hymn.singerId}`)}
+              >
+                <View style={[styles.singerDot, { backgroundColor: kignetColor }]} />
+                <Text style={styles.singerChipText}>
+                  {hymn.singerTitle} {hymn.singerName}
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={Colors.amber} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Kignet badge */}
+            {hymn.kignet && <KignetBadge kignet={hymn.kignet} />}
           </View>
 
-          {/* Kignet badge */}
-          {hymn.kignet && <KignetBadge kignet={hymn.kignet} />}
-        </View>
+          {/* ── Lyrics ── */}
+          <View style={styles.lyricsContainer}>
+            {hymn.stanzas.map((stanza, si) => {
+              // Check for repeat markers in the stanza
+              const hasRepeat = stanza.includes('/፪/') || stanza.includes('/፫/') || stanza.includes('/፬/');
+              const lines = stanza.split('\n');
 
-        {/* ── Lyrics ── */}
-        <View style={styles.lyricsContainer}>
-          {hymn.stanzas.map((stanza, si) => {
-            // Check for repeat markers in the stanza
-            const hasRepeat = stanza.includes('/፪/') || stanza.includes('/፫/') || stanza.includes('/፬/');
-            const lines = stanza.split('\n');
-
-            return (
-              <View key={si} style={styles.stanza}>
-                {lines.map((line, li) => {
-                  const isRepeatMarker = /^\/[፪፫፬]\//.test(line.trim());
-                  return (
-                    <Text
-                      key={li}
-                      style={[
-                        styles.lyricLine,
-                        isRepeatMarker && styles.repeatMarker,
-                      ]}
-                    >
-                      {line}
-                    </Text>
-                  );
-                })}
-                {si < hymn.stanzas.length - 1 && (
-                  <View style={[styles.stanzaDivider, { backgroundColor: kignetColor + '33' }]} />
-                )}
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Empty state */}
-        {hymn.stanzas.length === 0 && (
-          <View style={styles.noLyrics}>
-            <Text style={styles.noLyricsText}>
-              Lyrics not yet available. Parse begena.txt to populate hymn content.
-            </Text>
+              return (
+                <View key={si} style={styles.stanza}>
+                  {lines.map((line, li) => {
+                    const isRepeatMarker = /^\/[፪፫፬]\//.test(line.trim());
+                    return (
+                      <Text
+                        key={li}
+                        style={[
+                          styles.lyricLine,
+                          isRepeatMarker && styles.repeatMarker,
+                        ]}
+                      >
+                        {line}
+                      </Text>
+                    );
+                  })}
+                  {si < hymn.stanzas.length - 1 && (
+                    <View style={[styles.stanzaDivider, { backgroundColor: kignetColor + '33' }]} />
+                  )}
+                </View>
+              );
+            })}
           </View>
-        )}
 
-        <View style={{ height: Spacing.xxl }} />
-      </ScrollView>
+          {/* Empty state */}
+          {hymn.stanzas.length === 0 && (
+            <View style={styles.noLyrics}>
+              <Text style={styles.noLyricsText}>
+                Lyrics not yet available. Parse begena.txt to populate hymn content.
+              </Text>
+            </View>
+          )}
+
+          <View style={{ height: Spacing.xxl }} />
+        </ScrollView>
+      </Animated.View>
 
       {/* Bottom action bar */}
       {/* <View style={styles.bottomBar}>
@@ -202,8 +302,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
   },
   backBtn: {
     padding: Spacing.xs,
@@ -241,9 +339,10 @@ const styles = StyleSheet.create({
 
   // Hymn header
   hymnHeader: {
-    padding: Spacing.lg,
-    borderBottomWidth: 1,
-    gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.md,
+    gap: Spacing.xs,
   },
   hymnNum: {
     fontSize: FontSize.sm,
@@ -255,7 +354,7 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontSize: FontSize.xxl,
     fontWeight: '800',
-    lineHeight: 36,
+    lineHeight: 32,
   },
   partNumber: {
     color: Colors.textMuted,
@@ -362,8 +461,7 @@ const styles = StyleSheet.create({
   },
   audioPlayerContainer: {
     padding: Spacing.md,
+    paddingTop: Spacing.xs,
     backgroundColor: Colors.background,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
   },
 });

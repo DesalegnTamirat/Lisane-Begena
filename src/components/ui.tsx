@@ -9,17 +9,36 @@ import {
   TextStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../constants/theme';
+import {
+  Colors,
+  KignetLabels,
+  Spacing,
+  Radius,
+  FontSize,
+} from '../constants/theme';
 import { getSingerImageSource } from '../constants/singerImages';
 import { Hymn, Singer } from '../types';
 
 // ─── KignetBadge ──────────────────────────────────────────────────────────────
-export function KignetBadge({ kignet, small }: { kignet: string | null; small?: boolean }) {
+export function KignetBadge({
+  kignet,
+  small,
+}: {
+  kignet: string | null;
+  small?: boolean;
+}) {
   if (!kignet || !KignetLabels[kignet]) return null;
   const { amharic, color } = KignetLabels[kignet];
   return (
-    <View style={[styles.badge, { borderColor: color, backgroundColor: color + '22' }]}>
-      <Text style={[styles.badgeText, { color }, small && styles.badgeTextSmall]}>
+    <View
+      style={[
+        styles.badge,
+        { borderColor: color, backgroundColor: color + '22' },
+      ]}
+    >
+      <Text
+        style={[styles.badgeText, { color }, small && styles.badgeTextSmall]}
+      >
         {amharic}
       </Text>
     </View>
@@ -34,10 +53,16 @@ interface HymnCardProps {
   style?: ViewStyle;
 }
 
-export function HymnCard({ hymn, onPress, onFavoritePress, style }: HymnCardProps) {
-  const kignetColor = hymn.kignet && KignetLabels[hymn.kignet]
-    ? KignetLabels[hymn.kignet].color
-    : Colors.gold;
+export function HymnCard({
+  hymn,
+  onPress,
+  onFavoritePress,
+  style,
+}: HymnCardProps) {
+  const kignetColor =
+    hymn.kignet && KignetLabels[hymn.kignet]
+      ? KignetLabels[hymn.kignet].color
+      : Colors.gold;
 
   return (
     <TouchableOpacity
@@ -52,7 +77,9 @@ export function HymnCard({ hymn, onPress, onFavoritePress, style }: HymnCardProp
         {/* Number + Title */}
         <View style={styles.hymnCardTop}>
           {hymn.number != null && (
-            <Text style={styles.hymnNumber}>{hymn.ethNumber || String(hymn.number)}</Text>
+            <Text style={styles.hymnNumber}>
+              {hymn.ethNumber || String(hymn.number)}
+            </Text>
           )}
           <Text style={styles.hymnTitle} numberOfLines={2}>
             {hymn.title}
@@ -81,10 +108,10 @@ export function HymnCard({ hymn, onPress, onFavoritePress, style }: HymnCardProp
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         style={styles.favBtn}
       >
-        <Ionicons 
-          name={hymn.isFavorite ? 'star' : 'star-outline'} 
-          size={20} 
-          color={hymn.isFavorite ? Colors.gold : Colors.textMuted} 
+        <Ionicons
+          name={hymn.isFavorite ? 'star' : 'star-outline'}
+          size={20}
+          color={hymn.isFavorite ? Colors.gold : Colors.textMuted}
         />
       </TouchableOpacity>
     </TouchableOpacity>
@@ -102,17 +129,27 @@ export function SingerCard({ singer, onPress, style }: SingerCardProps) {
   const initials = singer.name.charAt(0);
   const imageSource = getSingerImageSource(singer.imageFile);
   return (
-    <TouchableOpacity style={[styles.singerCard, style]} onPress={onPress} activeOpacity={0.75}>
+    <TouchableOpacity
+      style={[styles.singerCard, style]}
+      onPress={onPress}
+      activeOpacity={0.75}
+    >
       <View style={styles.singerAvatar}>
         {imageSource ? (
-          <Image source={imageSource} style={styles.singerAvatarImage} resizeMode="cover" />
+          <Image
+            source={imageSource}
+            style={styles.singerAvatarImage}
+            resizeMode="cover"
+          />
         ) : (
           <Text style={styles.singerAvatarText}>{initials}</Text>
         )}
       </View>
       <View style={styles.singerCardInfo}>
         <Text style={styles.singerCardTitle}>{singer.title}</Text>
-        <Text style={styles.singerCardName} numberOfLines={1}>{singer.name}</Text>
+        <Text style={styles.singerCardName} numberOfLines={1}>
+          {singer.name}
+        </Text>
         {singer.nickname && (
           <Text style={styles.singerCardNick}>({singer.nickname})</Text>
         )}
@@ -126,7 +163,13 @@ export function SingerCard({ singer, onPress, style }: SingerCardProps) {
 }
 
 // ─── SectionHeader ────────────────────────────────────────────────────────────
-export function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+export function SectionHeader({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle?: string;
+}) {
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionHeaderTitle}>{title}</Text>
@@ -152,11 +195,19 @@ export function FilterChip({ label, active, onPress }: FilterChipProps) {
         styles.chip,
         active
           ? { backgroundColor: Colors.gold + '26', borderColor: Colors.gold }
-          : { backgroundColor: Colors.surface, borderColor: Colors.border + 'AA' },
+          : {
+              backgroundColor: Colors.surface,
+              borderColor: Colors.border + 'AA',
+            },
       ]}
       activeOpacity={0.75}
     >
-      <Text style={[styles.chipText, active ? { color: Colors.gold } : { color: Colors.textSecondary }]}>
+      <Text
+        style={[
+          styles.chipText,
+          active ? { color: Colors.gold } : { color: Colors.textSecondary },
+        ]}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -336,14 +387,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    width: 112,
-    height: 44,
+    minWidth: 88,
+    height: 36,
+    paddingHorizontal: Spacing.sm,
     alignSelf: 'flex-start',
     flexShrink: 0,
     backgroundColor: Colors.surface,
   },
   chipText: {
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     fontWeight: '700',
     lineHeight: 18,
     textAlign: 'center',

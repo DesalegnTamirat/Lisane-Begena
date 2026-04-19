@@ -16,7 +16,9 @@ import { HymnCard, KignetBadge } from '../../src/components/ui';
 
 export default function FavoritesScreen() {
   const router = useRouter();
-  const { getFavoriteHymns, toggleFavorite } = useBegenaStore();
+  const getFavoriteHymns = useBegenaStore(state => state.getFavoriteHymns);
+  const toggleFavorite = useBegenaStore(state => state.toggleFavorite);
+  const favoritesIds = useBegenaStore(state => state.favorites); // Hard bind visual recalculations
   const favorites = getFavoriteHymns();
 
   return (

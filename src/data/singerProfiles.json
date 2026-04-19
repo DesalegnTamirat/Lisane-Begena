@@ -1,188 +1,188 @@
 ﻿{
-    "singers":  [
-                    {
-                        "id":  "s01",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s02",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s03",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s04",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s05",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s06",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s07",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s08",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s09",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s10",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s11",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s12",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s13",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s14",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s15",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s16",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s17",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s18",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s19",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s20",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s21",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s22",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    },
-                    {
-                        "id":  "s23",
-                        "imageFile":  null,
-                        "bio":  "",
-                        "description":  "",
-                        "origin":  "",
-                        "era":  ""
-                    }
-                ]
+  "singers": [
+    {
+      "id": "s01",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s02",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s03",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s04",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s05",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s06",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s07",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s08",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s09",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s10",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s11",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s12",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s13",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s14",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s15",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s16",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s17",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s18",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s19",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s20",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s21",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s22",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    },
+    {
+      "id": "s23",
+      "imageFile": null,
+      "bio": "",
+      "description": "",
+      "origin": "",
+      "era": ""
+    }
+  ]
 }
