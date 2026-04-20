@@ -102,6 +102,7 @@ interface BegenaState {
   position: number;
   duration: number;
   errorState: 'NONE' | 'NETWORK' | 'NOT_FOUND';
+  errorMessage: string | null;
 
   // Audio Actions
   playAudio: (hymnId: string) => Promise<void>;
@@ -225,6 +226,7 @@ export const useBegenaStore = create<BegenaState>()(
       position: 0,
       duration: 0,
       errorState: 'NONE',
+      errorMessage: null,
 
       playAudio: async (hymnId) => {
         const state = get();
@@ -249,6 +251,7 @@ export const useBegenaStore = create<BegenaState>()(
         set({
           isLoading: true,
           errorState: 'NONE',
+          errorMessage: null,
         });
 
         try {
@@ -276,9 +279,19 @@ export const useBegenaStore = create<BegenaState>()(
           let targetLocalUri = localFileMp3;
           let fileInfo = await FileSystem.getInfoAsync(localFileMp3);
 
+          // Force-purge corrupt traces leftover from prior buggy API versions (e.g. 302 HTML snippets cached as MP3s)
+          if (fileInfo.exists && fileInfo.size !== undefined && fileInfo.size < 50000) {
+            await FileSystem.deleteAsync(localFileMp3, { idempotent: true });
+            fileInfo = await FileSystem.getInfoAsync(localFileMp3);
+          }
+
           if (!fileInfo.exists) {
-            fileInfo = await FileSystem.getInfoAsync(localFileM4a);
-            if (fileInfo.exists) {
+            let m4aInfo = await FileSystem.getInfoAsync(localFileM4a);
+            if (m4aInfo.exists && m4aInfo.size !== undefined && m4aInfo.size < 50000) {
+              await FileSystem.deleteAsync(localFileM4a, { idempotent: true });
+              m4aInfo = await FileSystem.getInfoAsync(localFileM4a);
+            }
+            if (m4aInfo.exists) {
               targetLocalUri = localFileM4a;
             }
           }
@@ -296,38 +309,47 @@ export const useBegenaStore = create<BegenaState>()(
               return;
             }
 
-            // Attempt primary .mp3
-            let downloadRes = await FileSystem.downloadAsync(
-              `${baseUrl}.mp3`,
-              localFileMp3,
-            );
-            if (downloadRes.status === 200 || downloadRes.status === 302) {
+            const networkHeaders = {
+              'User-Agent': 'LisaneBegenaApp/1.0 (Android; Mobile; Expo)',
+              'Accept': '*/*, audio/mp4, audio/mpeg'
+            };
+
+            const attemptDownload = async (ext: string, localPath: string) => {
+               const targetUrl = `${baseUrl}.${ext}`;
+               try {
+                 const res = await FileSystem.downloadAsync(targetUrl, localPath, {
+                   headers: networkHeaders
+                 });
+                 if (res.status === 200) return true;
+                 
+                 // Clean up corrupted traces
+                 await FileSystem.deleteAsync(localPath, { idempotent: true });
+                 return false;
+               } catch (e: any) {
+                 await FileSystem.deleteAsync(localPath, { idempotent: true });
+                 set({ errorMessage: `${ext} fetch drop: ${e?.message || JSON.stringify(e)}` });
+                 return false;
+               }
+            };
+
+            const mp3Success = await attemptDownload('mp3', localFileMp3);
+            if (mp3Success) {
               targetLocalUri = localFileMp3;
             } else {
-              await FileSystem.deleteAsync(localFileMp3, { idempotent: true });
-
-              // Fallback to .m4a
-              downloadRes = await FileSystem.downloadAsync(
-                `${baseUrl}.m4a`,
-                localFileM4a,
-              );
-              if (downloadRes.status === 200 || downloadRes.status === 302) {
+              const m4aSuccess = await attemptDownload('m4a', localFileM4a);
+              if (m4aSuccess) {
                 targetLocalUri = localFileM4a;
               } else {
-                await FileSystem.deleteAsync(localFileM4a, {
-                  idempotent: true,
-                });
-                set({
-                  errorState: 'NOT_FOUND',
-                  isLoading: false,
-                });
-                return;
+                targetLocalUri = `${baseUrl}.mp3`;
               }
             }
           }
 
           const { sound: newSound, status } = await Audio.Sound.createAsync(
-            { uri: targetLocalUri },
+            { 
+              uri: targetLocalUri,
+              ...(targetLocalUri.startsWith('http') ? { headers: { 'User-Agent': 'LisaneBegenaApp/1.0 (Android; Mobile; Expo)' } } : {})
+            },
             { shouldPlay: false, progressUpdateIntervalMillis: 250 },
             (status) => {
               if (get().isTransitioning) return; // Drop hardware packet silently if UI is actively asserting state!
@@ -345,7 +367,11 @@ export const useBegenaStore = create<BegenaState>()(
                   newSound.setPositionAsync(0);
                 }
               } else if (status.error) {
-                set({ errorState: 'NOT_FOUND', activeHymnId: null });
+                set({ 
+                  errorState: 'NOT_FOUND', 
+                  activeHymnId: null,
+                  errorMessage: `Native ExoPlayer AV execution rejected stream for URL mapping`
+                });
               }
             },
           );
@@ -368,10 +394,12 @@ export const useBegenaStore = create<BegenaState>()(
               isLoading: false,
             });
           }
-        } catch (e) {
+        } catch (e: any) {
           console.log('Failed to load global audio', hymnId, e);
+          const errorMsg = e?.message || JSON.stringify(e);
           set({
             errorState: 'NOT_FOUND',
+            errorMessage: `Fatal Runtime Sandbox Error: ${errorMsg}`,
             isLoading: false,
           });
           if (get().activeSound) {
@@ -404,6 +432,7 @@ export const useBegenaStore = create<BegenaState>()(
           isTransitioning: false,
           position: 0,
           duration: 0,
+          errorMessage: null,
         });
       },
     }),
