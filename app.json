@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "lisane begena ልሳነ በገና",
+    "name": "ልሳነ በገና",
     "slug": "lisane-begena",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B0B1A"
+        "backgroundColor": "#FFFFFF"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,

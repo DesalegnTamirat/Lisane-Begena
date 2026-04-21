@@ -45,19 +45,11 @@ yarn-error.*
 /audio_processed
 
 # automation and test files
-/audit_audio.js 
 /begena.txt
-/check_singers.js 
-/cleanup_alts.js 
 /missing_audio_report.txt
-/process_audio.js 
-/scan_audio.js 
-/service-account.json 
-/upload_to_firebase.js 
+/service-account.json  
 /upload_to_github.js
-/cleanup_raw_audio.js
-/report_duplicates.js
-/duplicate_audio_report.txt
-/process_override_github.js
-/singers_order.txt
-/upload_remaining_github.js
+/check_and_cleanup_audio.js
+/checkup_raw_audio.js
+/not_uploaded.txt
+/github_raw.txt
