@@ -61,12 +61,10 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="kignet"
+          name="singer/[id]"
           options={{
-            title: 'ቅኝት',
-            tabBarIcon: ({ focused, color, size }) => (
-              <Ionicons name={focused ? 'musical-notes' : 'musical-notes-outline'} size={size} color={color} />
-            ),
+            href: null,
+            headerShown: false,
           }}
         />
       </Tabs>

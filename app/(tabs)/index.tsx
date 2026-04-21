@@ -30,7 +30,11 @@ function getDailyHymnIndex(totalHymns: number): number {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { hymns, singers, toggleFavorite, getFilteredHymns } = useBegenaStore();
+  const hymns = useBegenaStore(state => state.hymns);
+  const singers = useBegenaStore(state => state.singers);
+  const toggleFavorite = useBegenaStore(state => state.toggleFavorite);
+  const getFilteredHymns = useBegenaStore(state => state.getFilteredHymns);
+  const favorites = useBegenaStore(state => state.favorites); // Explicit reactivity bind
 
   const allHymns = getFilteredHymns(); // no filters = all
   const dailyIdx = getDailyHymnIndex(hymns.length);
@@ -50,9 +54,18 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* ── Hero Header ── */}
         <View style={styles.hero}>
-          <Text style={styles.heroSubtitle}>ዐሥር አውታር ባለው</Text>
           <Text style={styles.heroTitle}>ልሳነ-በገና</Text>
-          <Text style={styles.heroTag}>The Sacred Instrument in Your Pocket</Text>
+          <Text style={[styles.heroTag, { marginBottom: Spacing.md }]}>The Sacred Instrument in Your Pocket</Text>
+
+          <TouchableOpacity 
+             style={styles.heroBrowseBtn} 
+             onPress={() => router.push('/(tabs)/library')}
+             activeOpacity={0.7}
+          >
+             <Ionicons name="library-outline" size={14} color={Colors.gold} />
+             <Text style={styles.heroBrowseBtnText}>ሁሉንም መዝሙሮች አስስ</Text>
+             <Ionicons name="arrow-forward" size={14} color={Colors.gold} />
+          </TouchableOpacity>
 
           {/* Stats row */}
           <View style={styles.statsRow}>
@@ -68,8 +81,7 @@ export default function HomeScreen() {
         {dailyHymn ? (
           <View style={styles.section}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.md }}>
-              <Ionicons name="sparkles" size={16} color={Colors.textSecondary} />
-              <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>መዝሙር ዛሬ · Daily Hymn</Text>
+              <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>የዕለቱ መዝሙር · Daily Hymn</Text>
             </View>
             <TouchableOpacity
               style={styles.dailyCard}
@@ -77,14 +89,13 @@ export default function HomeScreen() {
               activeOpacity={0.85}
             >
               <View style={styles.dailyGlow} />
-              <KignetBadge kignet={dailyHymn.kignet} />
               <Text style={styles.dailyTitle}>{dailyHymn.title}</Text>
               <Text style={styles.dailySinger}>
                 {dailyHymn.singerTitle} {dailyHymn.singerName}
               </Text>
               {dailyHymn.stanzas.length > 0 && (
                 <Text style={styles.dailyPreview} numberOfLines={3}>
-                  {dailyHymn.stanzas[0].split('\n').slice(0, 3).join('\n')}
+                  {dailyHymn.stanzas[0].split('\n').slice(0, 2).join('\n')}
                 </Text>
               )}
               <View style={styles.dailyFooter}>
@@ -93,12 +104,12 @@ export default function HomeScreen() {
                   style={[styles.dailyFavBtn, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
                 >
                   <Ionicons
-                    name={dailyHymn.isFavorite ? 'star' : 'star-outline'}
+                    name={favorites.includes(dailyHymn.id) ? 'star' : 'star-outline'}
                     size={16}
                     color={Colors.gold}
                   />
                   <Text style={styles.dailyFavText}>
-                    {dailyHymn.isFavorite ? 'Saved' : 'Save'}
+                    {favorites.includes(dailyHymn.id) ? 'Saved' : 'Save'}
                   </Text>
                 </TouchableOpacity>
                 <Text style={styles.dailyReadMore}>Read full lyrics →</Text>
@@ -106,28 +117,6 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
         ) : null}
-
-        {/* ── Browse by Kignet ── */}
-        <View style={styles.section}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.md }}>
-            <Ionicons name="musical-notes" size={18} color={Colors.textSecondary} />
-            <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>Browse by Kignet</Text>
-          </View>
-          <View style={styles.kignetGrid}>
-            {Object.entries(KignetLabels).map(([key, { amharic, label, color }]) => (
-              <TouchableOpacity
-                key={key}
-                style={styles.kignetCard}
-                onPress={() => router.push({ pathname: '/(tabs)/library', params: { kignet: key } })}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.kignetAmharic}>{amharic}</Text>
-                <Text style={styles.kignetLabel}>{label}</Text>
-                <Text style={styles.kignetCount}>{kignetCounts[key] || 0}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
 
         {/* ── Featured Singers ── */}
         <View style={styles.section}>
@@ -217,7 +206,24 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     fontStyle: 'italic',
     marginTop: Spacing.xs,
-    marginBottom: Spacing.lg,
+  },
+  heroBrowseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.gold + '15',
+    borderWidth: 1,
+    borderColor: Colors.gold + '44',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.full,
+    gap: Spacing.xs,
+    marginBottom: Spacing.xl,
+  },
+  heroBrowseBtnText: {
+    color: Colors.gold,
+    fontSize: FontSize.sm,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   statsRow: {
     flexDirection: 'row',

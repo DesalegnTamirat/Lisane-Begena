@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
 import { Colors, Spacing, Radius, FontSize } from '../constants/theme';
@@ -10,18 +16,20 @@ interface AudioPlayerProps {
   hymnId: string;
 }
 
-export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) => {
-  const {
-    activeHymnId,
-    isPlaying,
-    isLoaded,
-    isLoading,
-    position,
-    duration,
-    errorState,
-    playAudio,
-    seekAudio,
-  } = useBegenaStore();
+export const AudioPlayer: React.FC<AudioPlayerProps> = ({
+  singerId,
+  hymnId,
+}) => {
+  const activeHymnId = useBegenaStore((state) => state.activeHymnId);
+  const isPlaying = useBegenaStore((state) => state.isPlaying);
+  const isLoaded = useBegenaStore((state) => state.isLoaded);
+  const isLoading = useBegenaStore((state) => state.isLoading);
+  const position = useBegenaStore((state) => state.position);
+  const duration = useBegenaStore((state) => state.duration);
+  const errorState = useBegenaStore((state) => state.errorState);
+  const errorMessage = useBegenaStore((state) => state.errorMessage);
+  const playAudio = useBegenaStore((state) => state.playAudio);
+  const seekAudio = useBegenaStore((state) => state.seekAudio);
 
   const [isSliding, setIsSliding] = React.useState(false);
   const [localSeekPos, setLocalSeekPos] = React.useState(0);
@@ -30,10 +38,10 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) =>
   const isActive = activeHymnId === hymnId;
   const showLoading = isActive && isLoading;
   const isPlayingLive = isActive && isPlaying;
-  const livePosition = isSliding ? localSeekPos : (isActive ? position : 0);
+  const livePosition = isSliding ? localSeekPos : isActive ? position : 0;
   const liveDuration = isActive ? duration : 0;
-  
-  const progress = liveDuration > 0 ? (livePosition / liveDuration) : 0;
+
+  const progress = liveDuration > 0 ? livePosition / liveDuration : 0;
 
   const handlePlay = () => {
     playAudio(hymnId);
@@ -65,28 +73,60 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) =>
   };
 
   if (isActive && errorState !== 'NONE') {
+    const isNetwork = errorState === 'NETWORK';
     return (
-      <View style={styles.container}>
-        <Ionicons name={errorState === 'NETWORK' ? "wifi" : "alert-circle-outline"} size={20} color={Colors.textMuted} />
-        <Text style={styles.errorText}>
-          {errorState === 'NETWORK' 
-            ? 'የመዝሙሮችን ኦዲዮ ለመስማት ኢንተርኔቶን ያብሩ' 
-            : 'የዚህ መዝሙር ኦዲዮ ለጊዜዉ የለም በቅርቡ ይካተታል'}
+      <TouchableOpacity
+        style={[
+          styles.container,
+          {
+            borderColor: Colors.amber + '55',
+            backgroundColor: Colors.amber + '11',
+            opacity: 1,
+          },
+        ]}
+        onPress={handlePlay}
+        activeOpacity={0.7}
+      >
+        <Ionicons
+          name={isNetwork ? 'wifi-outline' : 'information-circle-outline'}
+          size={26}
+          color={Colors.amber}
+        />
+        <Text
+          style={[styles.errorText, { color: Colors.amber, fontWeight: '600' }]}
+        >
+          {errorState === 'NOT_FOUND' && (
+            <Text style={styles.errorSubText}>
+              የመዝሙሩ ኦዲዮ ገና አልተካተተም በቅርቡ ይካተታል
+            </Text>
+          )}
+          {errorState === 'NETWORK' && (
+            <Text style={styles.errorSubText}>ይሄን ዝማሬ ለመስማት ኢንተርኔቶን ያብሩ</Text>
+          )}
         </Text>
-      </View>
+      </TouchableOpacity>
     );
   }
 
   return (
     <View style={[styles.container, isActive && styles.activeContainer]}>
-      <TouchableOpacity style={[styles.playBtn, isActive && styles.playBtnActive]} onPress={handlePlay} disabled={showLoading}>
+      <TouchableOpacity
+        style={[styles.playBtn, isActive && styles.playBtnActive]}
+        onPress={handlePlay}
+        disabled={showLoading}
+      >
         {showLoading ? (
           <ActivityIndicator color={Colors.gold} size="small" />
         ) : (
-          <Ionicons name={isPlayingLive ? "pause" : "play"} size={26} color={isActive ? Colors.gold : Colors.textMuted} iconStyle={{marginLeft: isPlayingLive ? 0 : 3}} />
+          <Ionicons
+            name={isPlayingLive ? 'pause' : 'play'}
+            size={26}
+            color={isActive ? Colors.gold : Colors.textMuted}
+            iconStyle={{ marginLeft: isPlayingLive ? 0 : 3 }}
+          />
         )}
       </TouchableOpacity>
-      
+
       <View style={styles.timelineContainer}>
         <Slider
           style={styles.slider}
@@ -102,8 +142,12 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ singerId, hymnId }) =>
           disabled={!isActive || !isLoaded || showLoading}
         />
         <View style={styles.timeLabels}>
-          <Text style={[styles.timeText, isActive && styles.timeTextActive]}>{formatTime(livePosition)}</Text>
-          <Text style={[styles.timeText, isActive && styles.timeTextActive]}>{formatTime(liveDuration)}</Text>
+          <Text style={[styles.timeText, isActive && styles.timeTextActive]}>
+            {formatTime(livePosition)}
+          </Text>
+          <Text style={[styles.timeText, isActive && styles.timeTextActive]}>
+            {formatTime(liveDuration)}
+          </Text>
         </View>
       </View>
     </View>
@@ -156,6 +200,12 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     flexShrink: 1,
   },
+  errorSubText: {
+    color: Colors.amber,
+    fontSize: FontSize.sm,
+    marginTop: 4,
+    lineHeight: 18,
+  },
   timelineContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -179,5 +229,5 @@ const styles = StyleSheet.create({
   },
   timeTextActive: {
     color: Colors.textMuted,
-  }
+  },
 });

@@ -2,24 +2,23 @@ import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   FlatList,
-  LayoutAnimation,
   Platform,
   UIManager,
   PanResponder,
   Animated,
   Easing,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useBegenaStore } from '../../src/store/begenaStore';
-import { Colors, KignetLabels, Spacing, Radius, FontSize } from '../../src/constants/theme';
-import { HymnCard, FilterChip, SingerCard } from '../../src/components/ui';
+import { Colors, Spacing, Radius, FontSize } from '../../src/constants/theme';
+import { HymnCard, SingerCard } from '../../src/components/ui';
 
 if (Platform.OS === 'android') {
   UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -27,109 +26,110 @@ if (Platform.OS === 'android') {
 
 export default function LibraryScreen() {
   const router = useRouter();
-  const {
-    singers,
-    searchQuery,
-    filterKignet,
-    filterSingerId,
-    setSearchQuery,
-    setFilterKignet,
-    setFilterSingerId,
-    clearFilters,
-    toggleFavorite,
-    getFilteredHymns,
-  } = useBegenaStore();
+  const singers = useBegenaStore(state => state.singers);
+  const searchQuery = useBegenaStore(state => state.searchQuery);
+  const favorites = useBegenaStore(state => state.favorites);
+  const setSearchQuery = useBegenaStore(state => state.setSearchQuery);
+  const toggleFavorite = useBegenaStore(state => state.toggleFavorite);
+  const getFilteredHymns = useBegenaStore(state => state.getFilteredHymns);
 
-  const [activeTab, setActiveTab] = useState<'hymns' | 'singers'>('hymns');
+  // Strictly reset the search field when the screen boundary is physically breached
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        setSearchQuery('');
+      };
+    }, [setSearchQuery])
+  );
+
+  const [activeTab, setActiveTab] = useState<'singers' | 'hymns'>('singers');
+  const activeTabRef = useRef<'singers' | 'hymns'>('singers');
   const filtered = getFilteredHymns();
+
+  const filteredSingers = React.useMemo(() => {
+    if (!searchQuery) return singers;
+    const q = searchQuery.toLowerCase();
+    return singers.filter(s => 
+      s.name.toLowerCase().includes(q) || 
+      (s.nickname && s.nickname.toLowerCase().includes(q)) || 
+      s.title.toLowerCase().includes(q)
+    );
+  }, [singers, searchQuery]);
+
+  const windowWidth = Dimensions.get('window').width;
   const swipeX = useRef(new Animated.Value(0)).current;
   const contentOpacity = useRef(new Animated.Value(1)).current;
 
-  const animateToTab = (nextTab: 'hymns' | 'singers', direction: 'left' | 'right') => {
-    if (nextTab === activeTab) {
-      Animated.spring(swipeX, {
-        toValue: 0,
-        useNativeDriver: true,
-        speed: 18,
-        bounciness: 0,
-      }).start();
-      return;
-    }
+  const setActiveTabState = (nextTab: 'hymns' | 'singers') => {
+    activeTabRef.current = nextTab;
+    setActiveTab(nextTab);
+  };
 
-    const outOffset = direction === 'left' ? -34 : 34;
-    const inOffset = direction === 'left' ? 34 : -34;
+  const getSwipePreviewTab = (trackedX: number) => {
+    if (activeTabRef.current === 'singers') {
+      return trackedX <= -windowWidth / 2 ? 'hymns' : 'singers';
+    }
+    return trackedX >= -windowWidth / 2 ? 'singers' : 'hymns';
+  };
+
+  const animateToTab = (nextTab: 'hymns' | 'singers') => {
+    const targetX = nextTab === 'singers' ? 0 : -windowWidth;
+    activeTabRef.current = nextTab;
 
     Animated.parallel([
       Animated.timing(swipeX, {
-        toValue: outOffset,
-        duration: 120,
-        easing: Easing.out(Easing.quad),
+        toValue: targetX,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(contentOpacity, {
-        toValue: 0.9,
-        duration: 120,
+        toValue: 1,
+        duration: 240,
         easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       }),
     ]).start(() => {
       setActiveTab(nextTab);
-      swipeX.setValue(inOffset);
-
-      Animated.parallel([
-        Animated.timing(swipeX, {
-          toValue: 0,
-          duration: 190,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(contentOpacity, {
-          toValue: 1,
-          duration: 190,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]).start();
     });
   };
 
   const panResponder = PanResponder.create({
     onMoveShouldSetPanResponder: (_, gestureState) =>
-      Math.abs(gestureState.dx) > Math.abs(gestureState.dy) && Math.abs(gestureState.dx) > 12,
+      Math.abs(gestureState.dx) > Math.abs(gestureState.dy) &&
+      Math.abs(gestureState.dx) > 12,
     onPanResponderGrant: () => {
       swipeX.stopAnimation();
       contentOpacity.stopAnimation();
     },
     onPanResponderMove: (_, gestureState) => {
-      const tracked = Math.max(-30, Math.min(30, gestureState.dx * 0.2));
+      const startX = activeTabRef.current === 'singers' ? 0 : -windowWidth;
+      const tracked = Math.max(
+        -windowWidth,
+        Math.min(0, startX + gestureState.dx),
+      );
       swipeX.setValue(tracked);
       contentOpacity.setValue(0.96);
+      
+      // Removed destructive JS thread locking here! The GPU instantly processes colors below.
     },
     onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dx < -40) {
-        animateToTab('singers', 'left');
-      } else if (gestureState.dx > 40) {
-        animateToTab('hymns', 'right');
+      const startX = activeTabRef.current === 'singers' ? 0 : -windowWidth;
+      const tracked = Math.max(
+        -windowWidth,
+        Math.min(0, startX + gestureState.dx),
+      );
+
+      if (gestureState.dx < -40 && activeTabRef.current === 'singers') {
+        animateToTab('hymns');
+      } else if (gestureState.dx > 40 && activeTabRef.current === 'hymns') {
+        animateToTab('singers');
       } else {
-        Animated.parallel([
-          Animated.spring(swipeX, {
-            toValue: 0,
-            useNativeDriver: true,
-            speed: 18,
-            bounciness: 0,
-          }),
-          Animated.timing(contentOpacity, {
-            toValue: 1,
-            duration: 120,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-        ]).start();
+        const finalTab = getSwipePreviewTab(tracked);
+        animateToTab(finalTab);
       }
     },
   });
-
-  const hasFilters = searchQuery || filterKignet || filterSingerId;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -152,7 +152,11 @@ export default function LibraryScreen() {
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={Colors.textMuted}
+              />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -163,91 +167,137 @@ export default function LibraryScreen() {
         ) : null} */}
       </View>
 
-      {/* Kignet filter chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipsRow}
-        contentContainerStyle={styles.chipsContent}
-      >
-        {Object.entries(KignetLabels).map(([key, { amharic, color }]) => (
-          <FilterChip
-            key={key}
-            label={amharic}
-            active={filterKignet === key}
-            color={color}
-            onPress={() => {
-              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-              setFilterKignet(filterKignet === key ? null : key);
-            }}
-          />
-        ))}
-      </ScrollView>
-
       {/* Tab switcher */}
       <View style={styles.tabs}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'hymns' && styles.tabActive]}
-          onPress={() => animateToTab('hymns', 'right')}
+          style={styles.tab}
+          onPress={() => animateToTab('singers')}
+          activeOpacity={0.8}
         >
-          <Text style={[styles.tabText, activeTab === 'hymns' && styles.tabTextActive]}>
-            መዝሙሮች ({filtered.length})
-          </Text>
+          <Animated.View style={[{ borderBottomWidth: 2 }, { borderBottomColor: swipeX.interpolate({
+            inputRange: [-windowWidth, -windowWidth/2, 0],
+            outputRange: ['transparent', 'transparent', Colors.gold],
+            extrapolate: 'clamp'
+          }) }]}>
+            <View>
+              <Text style={[styles.tabText, { color: Colors.textMuted }]}>
+                ዘማሪዎች ({filteredSingers.length})
+              </Text>
+              <Animated.Text
+                style={[
+                  styles.tabText,
+                  { 
+                    color: Colors.gold,
+                    position: 'absolute',
+                    opacity: swipeX.interpolate({
+                      inputRange: [-windowWidth, 0],
+                      outputRange: [0, 1],
+                      extrapolate: 'clamp'
+                    })
+                  }
+                ]}
+              >
+                ዘማሪዎች ({filteredSingers.length})
+              </Animated.Text>
+            </View>
+          </Animated.View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'singers' && styles.tabActive]}
-          onPress={() => animateToTab('singers', 'left')}
+          style={styles.tab}
+          onPress={() => animateToTab('hymns')}
+          activeOpacity={0.8}
         >
-          <Text style={[styles.tabText, activeTab === 'singers' && styles.tabTextActive]}>
-            ዘማሪዎች ({singers.length})
-          </Text>
+          <Animated.View style={[{ borderBottomWidth: 2 }, { borderBottomColor: swipeX.interpolate({
+            inputRange: [-windowWidth, -windowWidth/2, 0],
+            outputRange: [Colors.gold, 'transparent', 'transparent'],
+            extrapolate: 'clamp'
+          }) }]}>
+            <View>
+              <Text style={[styles.tabText, { color: Colors.textMuted }]}>
+                መዝሙሮች ({filtered.length})
+              </Text>
+              <Animated.Text
+                style={[
+                  styles.tabText,
+                  { 
+                    color: Colors.gold,
+                    position: 'absolute',
+                    opacity: swipeX.interpolate({
+                      inputRange: [-windowWidth, 0],
+                      outputRange: [1, 0],
+                      extrapolate: 'clamp'
+                    })
+                  }
+                ]}
+              >
+                መዝሙሮች ({filtered.length})
+              </Animated.Text>
+            </View>
+          </Animated.View>
         </TouchableOpacity>
       </View>
 
       {/* Content */}
       <Animated.View
-        style={[styles.contentArea, { transform: [{ translateX: swipeX }], opacity: contentOpacity }]}
+        style={[styles.contentArea, { opacity: contentOpacity }]}
         {...panResponder.panHandlers}
       >
-        {activeTab === 'hymns' ? (
-          <FlatList
-            data={filtered}
-            keyExtractor={(h) => h.id}
-            renderItem={({ item }) => (
-              <HymnCard
-                hymn={item}
-                onPress={() => router.push(`/hymn/${item.id}`)}
-                onFavoritePress={() => toggleFavorite(item.id)}
-              />
-            )}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={<EmptyState query={searchQuery} />}
-          />
-        ) : (
-          <FlatList
-            data={singers}
-            keyExtractor={(s) => s.id}
-            renderItem={({ item }) => (
-              <SingerCard
-                singer={item}
-                onPress={() => router.push(`/singer/${item.id}`)}
-              />
-            )}
-            contentContainerStyle={styles.list}
-          />
-        )}
+        <Animated.View
+          style={[
+            styles.pagesRow,
+            { width: windowWidth * 2, transform: [{ translateX: swipeX }] },
+          ]}
+        >
+          <View style={[styles.page, { width: windowWidth }]}>
+            <FlatList
+              data={filteredSingers}
+              keyExtractor={(s) => s.id}
+              renderItem={({ item }) => (
+                <SingerCard
+                  singer={item}
+                  onPress={() => router.push(`/singer/${item.id}`)}
+                />
+              )}
+              contentContainerStyle={styles.list}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={<EmptyState query={searchQuery} type="singers" />}
+            />
+          </View>
+          <View style={[styles.page, { width: windowWidth }]}>
+            <FlatList
+              data={filtered}
+              keyExtractor={(h) => h.id}
+              renderItem={({ item }) => (
+                <HymnCard
+                  hymn={item}
+                  onPress={() => router.push(`/hymn/${item.id}`)}
+                  onFavoritePress={() => toggleFavorite(item.id)}
+                />
+              )}
+              contentContainerStyle={styles.list}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={<EmptyState query={searchQuery} />}
+            />
+          </View>
+        </Animated.View>
       </Animated.View>
     </SafeAreaView>
   );
 }
 
-function EmptyState({ query }: { query: string }) {
+function EmptyState({ query, type = "hymns" }: { query: string, type?: "hymns" | "singers" }) {
+  const isSingers = type === "singers";
   return (
     <View style={styles.empty}>
-      <Ionicons name="musical-notes-outline" size={48} color={Colors.textMuted} />
+      <Ionicons
+        name={isSingers ? "people-outline" : "musical-notes-outline"}
+        size={48}
+        color={Colors.textMuted}
+      />
       <Text style={styles.emptyText}>
-        {query ? `No hymns matching "${query}"` : 'No hymns match your filters'}
+        {query 
+          ? `No ${isSingers ? 'singers' : 'hymns'} matching "${query}"` 
+          : `No ${isSingers ? 'singers' : 'hymns'} match your filters`}
       </Text>
     </View>
   );
@@ -316,17 +366,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     fontWeight: '600',
   },
-  chipsRow: {
-    height: 52,
-    marginBottom: 2,
-    flexGrow: 0,
-  },
-  chipsContent: {
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.sm,
-    paddingVertical: 0,
-    alignItems: 'center',
-  },
   tabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -339,19 +378,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     marginRight: Spacing.md,
   },
-  tabActive: {
-    borderBottomWidth: 2,
-    borderBottomColor: Colors.gold,
-  },
   tabText: {
-    color: Colors.textMuted,
     fontSize: FontSize.sm,
     fontWeight: '600',
-  },
-  tabTextActive: {
-    color: Colors.gold,
+    paddingBottom: Spacing.xs,
   },
   contentArea: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  pagesRow: {
+    flexDirection: 'row',
+  },
+  page: {
     flex: 1,
   },
   list: {
